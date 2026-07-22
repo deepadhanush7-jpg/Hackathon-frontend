@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusAI — Next-Gen Intelligence Studio</title>
+  <meta name="description"
+    content="A state-of-the-art hackathon frontend application featuring real-time AI workflows, interactive analytics, and workspace automation.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & TOKENS
+       ========================================================================== */
+    :root {
+      /* Colors */
+      --bg-dark: #090d16;
+      --bg-card: rgba(18, 25, 41, 0.7);
+      --bg-card-hover: rgba(28, 38, 62, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-color-hover: rgba(99, 102, 241, 0.4);
+
+      --accent-primary: #6366f1;
+      --accent-primary-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --accent-secondary: #06b6d4;
+      --accent-pink: #ec4899;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dark: #0f172a;
+
+      /* Typography */
+      --font-display: 'Outfit', -apple-system, sans-serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+
+      /* Glassmorphism */
+      --glass-bg: rgba(15, 23, 42, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --glass-blur: blur(16px);
+
+      /* Radius */
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      /* Transitions */
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-card-hover: rgba(255, 255, 255, 0.95);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-color-hover: rgba(99, 102, 241, 0.5);
+
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(0, 0, 0, 0.08);
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    /* Base Reset */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      transition: background-color var(--transition-normal), color var(--transition-normal);
+    }
+
+    /* Ambient Background Glows */
+    .ambient-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+      animation: float 18s ease-in-out infinite alternate;
+    }
+
+    .glow-blob-1 {
+      top: -10%;
+      left: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, var(--accent-primary), transparent 70%);
+    }
+
+    .glow-blob-2 {
+      bottom: -15%;
+      right: -10%;
+      width: 45vw;
+      height: 45vw;
+      background: radial-gradient(circle, var(--accent-secondary), transparent 70%);
+      animation-delay: -9s;
+    }
+
+    .glow-blob-3 {
+      top: 40%;
+      left: 30%;
+      width: 35vw;
+      height: 35vw;
+      background: radial-gradient(circle, var(--accent-pink), transparent 70%);
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(40px, 60px) scale(1.08);
+      }
+
+      100% {
+        transform: translate(-30px, -40px) scale(0.95);
+      }
+    }
+
+    /* App Container */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .logo-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: white;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.35rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      padding: 0.5rem 1.25rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-primary);
+      color: white;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all var(--transition-fast);
+    }
+
+    .theme-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(1.05);
+    }
+
+    .primary-action-btn {
+      background: linear-gradient(135deg, var(--accent-primary), #4338ca);
+      color: white;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .primary-action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 2rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Views Framework */
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hero Section */
+    .hero-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2.5rem;
+      margin-bottom: 2rem;
+      backdrop-filter: var(--glass-blur);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 30%, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme="light"] .hero-content h1 {
+      background: linear-gradient(135deg, #0f172a 30%, #475569);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--accent-primary);
+      border-radius: var(--radius-full);
+      font-size: 0.825rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-badge .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      max-width: 620px;
+    }
+
+    .hero-stats-quick {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat-quick-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-quick-num {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-quick-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .hero-visual-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    [data-theme="light"] .hero-visual-card {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .pulse-bar {
+      height: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+
+    .pulse-fill {
+      height: 100%;
+      width: 78%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 3px;
+      animation: pulseWidth 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseWidth {
+      0% {
+        width: 65%;
+      }
+
+      100% {
+        width: 92%;
+      }
+    }
+
+    /* Grid Layouts */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      backdrop-filter: var(--glass-blur);
+      transition: all var(--transition-normal);
+      position: relative;
+    }
+
+    .metric-card:hover {
+      border-color: var(--border-color-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+    }
+
+    .icon-box.indigo {
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+    }
+
+    .icon-box.cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: #38bdf8;
+    }
+
+    .icon-box.pink {
+      background: rgba(236, 72, 153, 0.15);
+      color: #f472b6;
+    }
+
+    .icon-box.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .trend-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .trend-tag.positive {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Section Layout */
+    .content-split {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* AI Studio Interactive Playground */
+    .prompt-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      min-height: 110px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    [data-theme="light"] .custom-textarea {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .custom-textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .studio-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .chip-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 0.4rem 0.8rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .chip:hover,
+    .chip.selected {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    .output-response-area {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      min-height: 180px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      position: relative;
+    }
+
+    [data-theme="light"] .output-response-area {
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+
+    .response-placeholder {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* Kanban Board Tasks */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .task-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .task-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-color-hover);
+      transform: translateX(4px);
+    }
+
+    .task-info h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .task-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge-status {
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-status.in-progress {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+    }
+
+    .badge-status.completed {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+    }
+
+    .badge-status.pending {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent-primary);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color-hover);
+      border-left: 4px solid var(--accent-primary);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      backdrop-filter: var(--glass-blur);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideInRight 0.3s ease;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Modal Dialog */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      place-items: center;
+    }
+
+    .modal-overlay.active {
+      display: grid;
+    }
+
+    .modal-content {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: var(--glass-shadow);
+      animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes scaleUp {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .close-modal-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Media Queries */
+    @media (max-width: 992px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .content-split {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ambient Animated Background -->
+  <div class="ambient-bg">
+    <div class="glow-blob glow-blob-1"></div>
+    <div class="glow-blob glow-blob-2"></div>
+    <div class="glow-blob glow-blob-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Navbar -->
+    <header class="navbar">
+      <a href="#" class="brand-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <span>NexusAI</span>
+      </a>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" onclick="switchTab('dashboard')">⚡ Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('studio')">🪄 AI Studio</button>
+        <button class="nav-btn" onclick="switchTab('workspace')">📋 Workspace</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" id="theme-btn">
+          🌙
+        </button>
+        <button class="primary-action-btn" onclick="openNewProjectModal()">
+          <span>+ New Workflow</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Content -->
+    <main class="main-container">
+
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-panel active">
+        <!-- Hero Section -->
+        <div class="hero-banner">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span class="pulse-dot"></span>
+              Hackathon Ready Architecture v2.4
+            </div>
+            <h1>Intelligent Workflows for High-Speed Teams</h1>
+            <p class="hero-subtitle">
+              Empower your hackathon project with real-time neural data synthesis, custom pipeline automation, and
+              instant preview analytics.
+            </p>
+            <div class="hero-stats-quick">
+              <div class="stat-quick-item">
+                <span class="stat-quick-num">99.98%</span>
+                <span class="stat-quick-label">Pipeline Accuracy</span>
+              </div>
+              <div class="stat-quick-item">
+                <span class="stat-quick-num">14ms</span>
+                <span class="stat-quick-label">Avg Execution Latency</span>
+              </div>
+              <div class="stat-quick-item">
+                <span class="stat-quick-num">12k+</span>
+                <span class="stat-quick-label">Events Processed</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual-card">
+            <div class="hero-card-header">
+              <span>System Health</span>
+              <span style="color: var(--accent-emerald); font-size: 0.8rem;">● Optimal</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">AI Compute Node Cluster</p>
+            <div class="pulse-bar">
+              <div class="pulse-fill"></div>
+            </div>
+            <div
+              style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+              <span>Active Agents: 16</span>
+              <span>Memory Utilization: 42%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Cards Grid -->
+        <div class="dashboard-grid">
+          <div class="metric-card">
+            <div class="card-top">
+              <div class="icon-box indigo">⚡</div>
+              <span class="trend-tag positive">+24.5% ↑</span>
+            </div>
+            <div class="metric-value">4,892</div>
+            <div class="metric-label">Active Neural Inferences</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="card-top">
+              <div class="icon-box cyan">🚀</div>
+              <span class="trend-tag positive">+18.2% ↑</span>
+            </div>
+            <div class="metric-value">99.4%</div>
+            <div class="metric-label">Automated Task Success Rate</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="card-top">
+              <div class="icon-box pink">🔮</div>
+              <span class="trend-tag positive">+32.0% ↑</span>
+            </div>
+            <div class="metric-value">1.42s</div>
+            <div class="metric-label">Real-Time Data Pipeline Speed</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="card-top">
+              <div class="icon-box emerald">🛡️</div>
+              <span class="trend-tag positive">Active</span>
+            </div>
+            <div class="metric-value">Protected</div>
+            <div class="metric-label">Enterprise Encryption Layer</div>
+          </div>
+        </div>
+
+        <!-- Split Content Panel -->
+        <div class="content-split">
+          <!-- Left Main Panel -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">🧠 Interactive AI Assistant Studio</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">Model: Flash-v3.6</span>
+            </div>
+
+            <div class="prompt-input-box">
+              <textarea id="prompt-input" class="custom-textarea"
+                placeholder="Type your instruction or hackathon query here (e.g. Generate a REST API design for realtime streaming telemetry)..."></textarea>
+              <div class="studio-controls">
+                <div class="chip-selector">
+                  <span class="chip selected" onclick="selectPreset('Refactor Code', this)">💻 Refactor Code</span>
+                  <span class="chip" onclick="selectPreset('Generate API Docs', this)">📖 Generate API Docs</span>
+                  <span class="chip" onclick="selectPreset('Optimize SQL Query', this)">⚡ Optimize Query</span>
+                </div>
+                <button class="primary-action-btn" onclick="runPromptSimulation()">
+                  <span>Run Inference 🪄</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="output-response-area" id="output-area">
+              <span class="response-placeholder">// Output terminal ready. Click "Run Inference" to execute
+                simulation...</span>
+            </div>
+          </div>
+
+          <!-- Right Sidebar Panel -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">📌 Active Sprint Tasks</h3>
+              <button
+                style="background: none; border: none; color: var(--accent-primary); cursor: pointer; font-size: 0.85rem; font-weight: 600;"
+                onclick="switchTab('workspace')">View All</button>
+            </div>
+
+            <div class="task-list">
+              <div class="task-card">
+                <div class="task-info">
+                  <h4>Build Single-File App</h4>
+                  <p>Frontend architecture & styling</p>
+                </div>
+                <span class="badge-status completed">Done</span>
+              </div>
+
+              <div class="task-card">
+                <div class="task-info">
+                  <h4>Integrate Interactive AI</h4>
+                  <p>Simulation logic & state handling</p>
+                </div>
+                <span class="badge-status completed">Done</span>
+              </div>
+
+              <div class="task-card">
+                <div class="task-info">
+                  <h4>Polish UI Aesthetics</h4>
+                  <p>Glassmorphism & animations</p>
+                </div>
+                <span class="badge-status in-progress">Active</span>
+              </div>
+
+              <div class="task-card">
+                <div class="task-info">
+                  <h4>Prepare Hackathon Demo</h4>
+                  <p>Final presentation pitch</p>
+                </div>
+                <span class="badge-status pending">Pending</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDIO VIEW -->
+      <section id="view-studio" class="view-panel">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">✨ Deep Studio Configuration</h2>
+          </div>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Configure neural hyper-parameters, API keys, and
+            custom prompt templates for high-speed generation.</p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div>
+              <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Temperature
+                Scaling</label>
+              <input type="range" min="0" max="100" value="70" style="width: 100%; accent-color: var(--accent-primary);"
+                oninput="updateTemperature(this.value)">
+              <span id="temp-val"
+                style="font-size: 0.85rem; color: var(--accent-secondary); font-weight: 600;">0.70</span>
+            </div>
+
+            <div>
+              <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Max Tokens
+                Limit</label>
+              <select class="custom-textarea" style="min-height: 42px; padding: 0.5rem;"
+                onchange="showToast('Token ceiling set to ' + this.value)">
+                <option value="2048">2,048 Tokens</option>
+                <option value="4096" selected>4,096 Tokens</option>
+                <option value="8192">8,192 Tokens</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKSPACE VIEW -->
+      <section id="view-workspace" class="view-panel">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">🗂️ Hackathon Project Kanban Board</h2>
+            <button class="primary-action-btn" onclick="addNewTaskPrompt()">+ Add Task</button>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+            <!-- Column 1 -->
+            <div
+              style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <h3
+                style="font-size: 1rem; font-family: var(--font-display); margin-bottom: 1rem; color: var(--accent-amber);">
+                ⏳ Backlog</h3>
+              <div id="col-backlog" class="task-list">
+                <div class="task-card">
+                  <div class="task-info">
+                    <h4>Benchmarking Test</h4>
+                    <p>Measure page performance</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Column 2 -->
+            <div
+              style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <h3
+                style="font-size: 1rem; font-family: var(--font-display); margin-bottom: 1rem; color: var(--accent-secondary);">
+                🚀 In Progress</h3>
+              <div id="col-progress" class="task-list">
+                <div class="task-card">
+                  <div class="task-info">
+                    <h4>Glassmorphism CSS Polish</h4>
+                    <p>Smooth transitions & glow effects</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Column 3 -->
+            <div
+              style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <h3
+                style="font-size: 1rem; font-family: var(--font-display); margin-bottom: 1rem; color: var(--accent-emerald);">
+                ✅ Completed</h3>
+              <div id="col-completed" class="task-list">
+                <div class="task-card">
+                  <div class="task-info">
+                    <h4>Setup HTML5 SPA Shell</h4>
+                    <p>Single-file design foundation</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification System Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modal Dialog -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-family: var(--font-display);">⚡ Launch New AI Workflow</h3>
+        <button class="close-modal-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">Specify project parameters to
+        instantiate a new automated execution pipeline.</p>
+      <input type="text" id="workflow-name-input" class="custom-textarea" style="min-height: 42px; margin-bottom: 1rem;"
+        placeholder="Workflow Name (e.g. Telemetry Stream Processor)">
+      <button class="primary-action-btn" style="width: 100%; justify-content: center;"
+        onclick="confirmNewWorkflow()">Create Workflow</button>
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // Theme Management
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const target = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', target);
+      document.getElementById('theme-btn').innerText = target === 'light' ? '☀️' : '🌙';
+      showToast(`Switched to ${target.toUpperCase()} mode`);
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(`view-${tabId}`).classList.add('active');
+
+      const btnIndex = tabId === 'dashboard' ? 0 : tabId === 'studio' ? 1 : 2;
+      document.querySelectorAll('.nav-btn')[btnIndex].classList.add('active');
+    }
+
+    // Toast Notifications
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span>✨ ${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'slideInRight 0.3s ease reverse forwards';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Preset Selection
+    function selectPreset(presetText, element) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      element.classList.add('selected');
+
+      const textarea = document.getElementById('prompt-input');
+      if (presetText === 'Refactor Code') {
+        textarea.value = 'Refactor the following JavaScript function to use async/await and optimize memory allocation.';
+      } else if (presetText === 'Generate API Docs') {
+        textarea.value = 'Generate OpenAPI 3.0 specs for user authentication and webhook payload handlers.';
+      } else if (presetText === 'Optimize Query') {
+        textarea.value = 'Analyze SELECT * FROM analytics_events WHERE timestamp > NOW() - INTERVAL 1 DAY and propose indexing strategies.';
+      }
+      showToast(`Preset "${presetText}" applied`);
+    }
+
+    // AI Simulation Output
+    function runPromptSimulation() {
+      const prompt = document.getElementById('prompt-input').value.trim();
+      const outputArea = document.getElementById('output-area');
+
+      if (!prompt) {
+        showToast('Please enter an instruction or select a preset first!');
+        return;
+      }
+
+      outputArea.innerHTML = `<span style="color: var(--accent-secondary);">[SYNTHESIZING...] Processing request through neural cluster...</span>`;
+
+      setTimeout(() => {
+        const responseSnippet = `
+// NexusAI Output [Status: 200 OK]
+{
+  "status": "success",
+  "execution_time_ms": 14.8,
+  "confidence_score": 0.998,
+  "result": {
+    "summary": "Completed prompt transformation successfully.",
+    "input_length": ${prompt.length},
+    "tokens_consumed": 128,
+    "recommendation": "All assertions verified. Code optimized for runtime performance."
+  }
+}`;
+        outputArea.innerHTML = `<pre style="white-space: pre-wrap; font-family: monospace; color: #34d399;">${responseSnippet}</pre>`;
+        showToast('Inference executed successfully! 🚀');
+      }, 700);
+    }
+
+    // Temperature Slider Update
+    function updateTemperature(val) {
+      document.getElementById('temp-val').innerText = (val / 100).toFixed(2);
+    }
+
+    // Modal Control
+    function openNewProjectModal() {
+      document.getElementById('modal-overlay').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+    }
+    function confirmNewWorkflow() {
+      const val = document.getElementById('workflow-name-input').value.trim();
+      if (!val) {
+        showToast('Please enter a valid workflow name!');
+        return;
+      }
+      closeModal();
+      document.getElementById('workflow-name-input').value = '';
+      showToast(`Workflow "${val}" created!`);
+    }
+
+    // Add Task Prompt
+    function addNewTaskPrompt() {
+      const title = prompt('Enter new task name:');
+      if (title && title.trim()) {
+        const col = document.getElementById('col-backlog');
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.innerHTML = `<div class="task-info"><h4>${title}</h4><p>Newly added backlog item</p></div>`;
+        col.appendChild(card);
+        showToast(`Task "${title}" added to Backlog!`);
+      }
+    }
+  </script>
+</body>
+
+</html>
